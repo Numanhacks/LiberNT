@@ -1,0 +1,11 @@
+Firmware for the Realtek RTL8821C family wireless chips. Installed to
+\SystemRoot\system32\drivers\realtek\ and loaded by the rtw8821ce driver during
+chip bring-up.
+
+File: rtw8821c_fw.bin
+  Realtek RTL8821C WCPU firmware, distributed by linux-firmware as
+  rtw88/rtw8821c_fw.bin (SHA-256
+  2ef409bc418549fcf294061dd0cae1fc22fd9da79b60524950b25de18732f3f0).
+  Copyright (c) 2010, Realtek Semiconductor Corporation. Redistributable in
+  binary form, without modification, under the terms in
+  LICENCE.rtlwifi_firmware.txt (this directory).

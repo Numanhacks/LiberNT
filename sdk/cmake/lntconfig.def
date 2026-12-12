@@ -331,6 +331,14 @@ config ENABLE_RTW8852BS
       Build the rtw8852bs Native 802.11 miniport for the Realtek RTL8852BS
       SDIO Wi-Fi chip, with its firmware.
 
+config ENABLE_RTW8821CE
+    prompt "Realtek RTL8821CE PCIe Wi-Fi driver"
+    type bool
+    default y
+    help
+      Build the rtw8821ce Native 802.11 miniport for the Realtek RTL8821CE
+      PCIe Wi-Fi chip, with its firmware.
+
 config RDPSERVER_CONFIG_DIR
     prompt "RDP console server private configuration directory"
     type string
