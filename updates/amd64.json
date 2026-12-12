@@ -1,10 +1,10 @@
-﻿{
-    "size":  299325399,
-    "tag_name":  "v2026.12.12-wifi-1",
-    "url":  "https://github.com/Numanhacks/LiberNT/releases/download/v2026.12.12-wifi-1/LiberNT-amd64-v2026.12.12-wifi-1.zip",
-    "build":  10001,
-    "available":  true,
-    "notes":  "Native Realtek RTL8821CE PCIe Wi-Fi driver (rtw8821ce), ntdll wcsncpy_s/wcscpy_s/wcscat_s exports, Windows host build fix, and Numanhacks/LiberNT OTA updater.",
-    "tag_id":  1,
-    "sha256":  "8363a79aa65f44905ee3e0b31297e50d6c3b396cde99f0f709f52efe21b6030e"
+{
+  "available": true,
+  "tag_id": 2,
+  "build": 10002,
+  "tag_name": "v2026.12.12-wifi-2",
+  "size": 302374478,
+  "sha256": "420fa15e8abc24aa76c270d7dc6ae64d00af3cd5686d24781812e78b43878528",
+  "url": "https://github.com/Numanhacks/LiberNT/releases/download/v2026.12.12-wifi-2/LiberNT-amd64-v2026.12.12-wifi-2.zip",
+  "notes": "Fix RTL8821CE TXFIFO/RQPN/LLT register addresses (0x0230..0x0240), RXFF_BNDY, BCNQ_BDNY_V1, WCPU firmware DDMA bits, and MAC/PHY register offsets so Wi-Fi TX and association work."
 }

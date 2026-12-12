@@ -73,7 +73,7 @@
 #define BIT_SHIFT_MAC_CLK_SEL           20
 #define MAC_CLK_HW_DEF_80M              0
 #define MAC_CLK_SPEED                   80
-#define REG_AFE_XTAL_CTRL               0x002C
+#define REG_AFE_XTAL_CTRL               0x0024
 #define REG_AFE_PLL_CTRL                0x0028
 #define REG_EFUSE_CTRL                  0x0030
 #define BIT_EF_FLAG                     RTW_BIT(31)
@@ -97,14 +97,16 @@
 #define BIT_USB_SUS_DIS                 RTW_BIT(8)
 #define REG_MCUFW_CTRL                  0x0080
 #define BIT_MCUFWDL_EN                  RTW_BIT(0)
-#define BIT_IMEM_DW_OK                  RTW_BIT(4)
-#define BIT_IMEM_CHKSUM_OK              RTW_BIT(5)
-#define BIT_DMEM_DW_OK                  RTW_BIT(6)
-#define BIT_DMEM_CHKSUM_OK              RTW_BIT(7)
+#define BIT_IMEM_DW_OK                  RTW_BIT(3)
+#define BIT_IMEM_CHKSUM_OK              RTW_BIT(4)
+#define BIT_DMEM_DW_OK                  RTW_BIT(5)
+#define BIT_DMEM_CHKSUM_OK              RTW_BIT(6)
 #define BIT_CHECK_SUM_OK                (BIT_IMEM_CHKSUM_OK | BIT_DMEM_CHKSUM_OK)
+#define BIT_CPU_CLK_SEL                 (RTW_BIT(12) | RTW_BIT(13))
 #define BIT_FW_DW_RDY                   RTW_BIT(14)
+#define BIT_FW_INIT_RDY                 RTW_BIT(15)
 #define BIT_BOOT_FSPI_EN                RTW_BIT(20)
-#define FW_READY_MASK                   0xFFFFUL
+#define FW_READY_MASK                   (0xFFFFUL & ~BIT_CPU_CLK_SEL)
 #define FW_READY                        0xC078UL
 #define REG_EFUSE_ACCESS                0x00CF
 #define EFUSE_ACCESS_ON                 0x69
@@ -123,29 +125,32 @@
 #define BIT_SCHEDULE_EN                 RTW_BIT(5)
 #define BIT_MACTXEN                     RTW_BIT(6)
 #define BIT_MACRXEN                     RTW_BIT(7)
+#define MAC_TRX_ENABLE                  (BIT_HCI_TXDMA_EN | BIT_HCI_RXDMA_EN | BIT_TXDMA_EN | \
+                                         BIT_RXDMA_EN | BIT_PROTOCOL_EN | BIT_SCHEDULE_EN | \
+                                         BIT_MACTXEN | BIT_MACRXEN)
 #define BIT_ENSEC                       RTW_BIT(9)
 #define BIT_CALTMR_EN                   RTW_BIT(10)
-#define REG_CR_EXT                      0x0100
+#define REG_CR_EXT                      0x1100
 #define REG_PKT_BUFF_ACCESS_CTRL        0x0106
 #define REG_TRXDMA_CTRL                 0x010C
 #define BIT_RXDMA_AGG_EN                RTW_BIT(2)
 #define REG_TXDMA_PQ_MAP                0x010C
 #define REG_TRXFF_BNDY                  0x0114
-#define REG_RXFF_BNDY                   0x0114
+#define REG_RXFF_BNDY                   0x011C
 #define REG_FE1IMR                      0x0120
 #define REG_FE1ISR                      0x0124
-#define REG_CPWM                        0x012F
-#define REG_FW_DBG7                     0x013C
+#define REG_CPWM                        0x012C
+#define REG_FW_DBG7                     0x10FC
 #define REG_HMETFR                      0x01CC
 #define REG_HMEBOX0                     0x01D0
 #define REG_HMEBOX0_EX                  0x01F0
 
 /* TX/RX FIFO page & RQPN registers */
-#define REG_FIFOPAGE_INFO_1             0x0200
-#define REG_FIFOPAGE_INFO_2             0x0204
-#define REG_FIFOPAGE_INFO_3             0x0208
-#define REG_FIFOPAGE_INFO_4             0x020C
-#define REG_FIFOPAGE_INFO_5             0x0210
+#define REG_FIFOPAGE_INFO_1             0x0230
+#define REG_FIFOPAGE_INFO_2             0x0234
+#define REG_FIFOPAGE_INFO_3             0x0238
+#define REG_FIFOPAGE_INFO_4             0x023C
+#define REG_FIFOPAGE_INFO_5             0x0240
 #define REG_TXDMA_STATUS                0x0210
 #define BTI_PAGE_OVF                    RTW_BIT(2)
 #define REG_RQPN_CTRL_1                 0x0228
@@ -232,6 +237,8 @@
 
 /* Protocol / EDCA / WMAC registers */
 #define REG_FWHW_TXQ_CTRL               0x0420
+#define BIT_EN_WR_FREE_TAIL             RTW_BIT(20)
+#define REG_BCNQ_BDNY_V1                0x0424
 #define REG_SPEC_SIFS                   0x0428
 #define REG_RETRY_LIMIT                 0x042A
 #define REG_DARFRC                      0x0430
@@ -239,11 +246,11 @@
 #define REG_RRSR                        0x0440
 #define REG_ARFR0                       0x0444
 #define REG_AMPDU_MAX_TIME_V1           0x0455
-#define REG_BCNQ1_BDNY_V1               0x0458
+#define REG_BCNQ1_BDNY_V1               0x0456
 #define REG_TX_HANG_CTRL                0x045E
 #define BIT_EN_EOF_V1                   RTW_BIT(2)
-#define REG_FAST_EDCA_VOVI_SETTING      0x0460
-#define REG_FAST_EDCA_BEBK_SETTING      0x0464
+#define REG_FAST_EDCA_VOVI_SETTING      0x1448
+#define REG_FAST_EDCA_BEBK_SETTING      0x144C
 #define REG_INIRTS_RATE_SEL             0x0480
 #define REG_DATA_SC                     0x0483
 #define REG_PROT_MODE_CTRL              0x04C8
@@ -267,7 +274,8 @@
 #define REG_BCN_CTRL                    0x0550
 #define BIT_DIS_TSF_UDT                 RTW_BIT(4)
 #define BIT_EN_BCN_FUNCTION             RTW_BIT(3)
-#define REG_USTIME_TSF                  0x0551
+#define REG_USTIME_TSF                  0x055C
+#define REG_RXTSF_OFFSET_CCK            0x055E
 #define REG_DRVERLYINT                  0x0558
 #define REG_BCNDMATIM                   0x0559
 #define REG_TBTT_PROHIBIT               0x0540
@@ -299,7 +307,7 @@
 #define REG_BSSID                       0x0618
 #define REG_MAR                         0x0620
 #define REG_USTIME_EDCA                 0x0638
-#define REG_ACKTO_CCK                   0x0640
+#define REG_ACKTO_CCK                   0x0639
 #define REG_RXFLTMAP0                   0x06A0
 #define REG_RXFLTMAP1                   0x06A2
 #define REG_RXFLTMAP2                   0x06A4
@@ -308,8 +316,7 @@
 #define BIT_RFMOD_40M                   RTW_BIT(7)
 #define BIT_RFMOD_80M                   RTW_BIT(8)
 #define REG_WMAC_TRXPTCL_CTL_H          0x066C
-#define REG_RXTSF_OFFSET_CCK            0x065E
-#define REG_WMAC_OPTION_FUNCTION        0x0668
+#define REG_WMAC_OPTION_FUNCTION        0x07D0
 #define REG_SND_PTCL_CTRL               0x0718
 #define BIT_DIS_CHK_VHTSIGB_CRC         RTW_BIT(6)
 
@@ -318,15 +325,15 @@
 #define REG_DMEM_CTRL                   0x1080
 #define BIT_WL_PLATFORM_RST             RTW_BIT(16)
 #define BIT_WL_RST                      RTW_BIT(16)
-#define BIT_DDMA_EN                     RTW_BIT(18)
+#define BIT_DDMA_EN                     RTW_BIT(8)
 #define REG_DDMA_CH0SA                  0x1200
 #define REG_DDMA_CH0DA                  0x1204
 #define REG_DDMA_CH0CTRL                0x1208
 #define BIT_MASK_DDMACH0_DLEN           0x0003FFFFUL
+#define BIT_DDMACH0_CHKSUM_CONT         RTW_BIT(24)
 #define BIT_DDMACH0_RESET_CHKSUM_STS    RTW_BIT(25)
-#define BIT_DDMACH0_CHKSUM_CONT         RTW_BIT(27)
+#define BIT_DDMACH0_CHKSUM_STS          RTW_BIT(27)
 #define BIT_DDMACH0_CHKSUM_EN           RTW_BIT(29)
-#define BIT_DDMACH0_CHKSUM_STS          RTW_BIT(30)
 #define BIT_DDMACH0_OWN                 RTW_BIT(31)
 #define REG_H2CQ_CSR                    0x1330
 #define BIT_H2CQ_FULL                   RTW_BIT(31)
@@ -344,7 +351,7 @@
 #define REG_CHFIR                       0x08F0
 #define REG_ACBB0                       0x0948
 #define REG_ACBBRXFIR                   0x094C
-#define REG_CCK0_FAREPORT               0x0A00
+#define REG_CCK0_FAREPORT               0x0A2C
 #define REG_CCA_FLTR                    0x0A20
 #define REG_TXSF2                       0x0A24
 #define REG_TXSF6                       0x0A28
@@ -361,7 +368,7 @@
 #define REG_TXDFIR                      0x0C20
 #define REG_CCK_CHECK                   0x0454
 #define BIT_CHECK_CCK_EN                RTW_BIT(7)
-#define REG_CLKTRK                      0x0990
+#define REG_CLKTRK                      0x0860
 #define REG_RFESEL0                     0x0CB0
 #define REG_RFESEL8                     0x0CB4
 #define REG_RFECTL                      0x0CB8
@@ -371,7 +378,7 @@
 #define B_WLG_SWITCH                    RTW_BIT(21)
 #define B_WLA_SWITCH                    RTW_BIT(23)
 #define REG_RFEINV                      0x0CBC
-#define REG_HSSI_READ                   0x0C90
+#define REG_HSSI_READ                   0x08B0
 #define REG_RF_SIPI_A                   0x0C90
 #define REG_RF_READ_A                   0x0D08
 #define REG_RF_BASE_A                   0x2800
@@ -391,8 +398,8 @@
 #define RF18_RFSI_GT                    RTW_BIT(18)
 #define RF18_BW_MASK                    (RTW_BIT(11) | RTW_BIT(10))
 #define RF18_BW_20M                     (RTW_BIT(11) | RTW_BIT(10))
-#define RF18_BW_40M                     RTW_BIT(10)
-#define RF18_BW_80M                     0
+#define RF18_BW_40M                     RTW_BIT(11)
+#define RF18_BW_80M                     RTW_BIT(10)
 
 /* RTL8821C MAC init constants */
 #define WLAN_SLOT_TIME                  0x09

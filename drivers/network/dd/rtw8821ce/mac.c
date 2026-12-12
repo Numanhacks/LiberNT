@@ -340,20 +340,8 @@ RtwInitLltAndFifo(
     _In_ PRTW_ADAPTER Adapter)
 {
     ULONG i, Val32;
-    USHORT PgBoundary = (65536 >> 7) - 8 - 1;
-
-    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_1, 16);
-    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_2, 16);
-    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_3, 16);
-    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_4, 14);
-    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_5, (USHORT)(PgBoundary - 62));
-
-    RtwWrite32(Adapter, REG_RQPN_CTRL_1,
-               ((ULONG)RTW_DMA_MAPPING_HIGH << 24) |
-               ((ULONG)RTW_DMA_MAPPING_EXTRA << 16) |
-               ((ULONG)RTW_DMA_MAPPING_LOW << 8) |
-               ((ULONG)RTW_DMA_MAPPING_NORMAL));
-    RtwWrite32(Adapter, REG_RQPN_CTRL_2, BIT_LD_RQPN);
+    USHORT RsvdBoundary = (65536 >> 7) - 30;
+    USHORT PubqNum = (USHORT)(RsvdBoundary - 16 - 16 - 16 - 14 - 1);
 
     RtwWrite16(Adapter, REG_TXDMA_PQ_MAP,
                (USHORT)((RTW_DMA_MAPPING_NORMAL << 4) |
@@ -363,16 +351,35 @@ RtwInitLltAndFifo(
                         (RTW_DMA_MAPPING_EXTRA << 12) |
                         (RTW_DMA_MAPPING_HIGH << 14)));
 
-    RtwWrite16(Adapter, REG_FIFOPAGE_CTRL_2, PgBoundary | BIT_BCN_VALID_V1);
-    RtwWrite16(Adapter, REG_BCNQ1_BDNY_V1, PgBoundary);
-    RtwWrite16(Adapter, REG_RXFF_BNDY, 16384 - 1);
+    RtwWrite8(Adapter, REG_CR, 0);
+    RtwWrite8(Adapter, REG_CR, (UCHAR)MAC_TRX_ENABLE);
+    RtwWrite32(Adapter, REG_H2CQ_CSR, BIT_H2CQ_FULL);
 
-    RtwWrite32Set(Adapter, REG_AUTO_LLT_V1, BIT_AUTO_INIT_LLT_V1);
+    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_1, 16);
+    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_2, 16);
+    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_3, 16);
+    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_4, 14);
+    RtwWrite16(Adapter, REG_FIFOPAGE_INFO_5, PubqNum);
+    RtwWrite32Set(Adapter, REG_RQPN_CTRL_2, BIT_LD_RQPN);
+
+    RtwWrite16(Adapter, REG_FIFOPAGE_CTRL_2, RsvdBoundary);
+    RtwWrite8Set(Adapter, REG_FWHW_TXQ_CTRL + 2, (UCHAR)(BIT_EN_WR_FREE_TAIL >> 16));
+
+    RtwWrite16(Adapter, REG_BCNQ_BDNY_V1, RsvdBoundary);
+    RtwWrite16(Adapter, REG_FIFOPAGE_CTRL_2 + 2, RsvdBoundary);
+    RtwWrite16(Adapter, REG_BCNQ1_BDNY_V1, RsvdBoundary);
+    RtwWrite32(Adapter, REG_RXFF_BNDY, 16384 - 256 - 1);
+
+    RtwWrite8Set(Adapter, REG_AUTO_LLT_V1, BIT_AUTO_INIT_LLT_V1);
     for (i = 0; i < 2000; i++)
     {
         Val32 = RtwRead32(Adapter, REG_AUTO_LLT_V1);
         if (!(Val32 & BIT_AUTO_INIT_LLT_V1))
+        {
+            RtwWrite8(Adapter, REG_CR + 3, 0);
+            RtwWrite16(Adapter, REG_CR, (USHORT)(MAC_TRX_ENABLE | BIT_ENSEC | BIT_CALTMR_EN));
             return STATUS_SUCCESS;
+        }
         KeStallExecutionProcessor(50);
     }
 
